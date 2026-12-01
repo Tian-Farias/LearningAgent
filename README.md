@@ -22,9 +22,13 @@ Meta: que el agente recuerde la conversación con un costo acotado.
 2. [v002](lagent-v002/README.md): enviamos solo los últimos mensajes. **El modelo olvida de golpe.**
 3. [v003](lagent-v003/README.md): resumimos lo viejo antes de que se pierda. **La memoria queda resuelta, pero el agente todavía solo conversa.**
 
-### Arco 2: de chat a agente (en preparación)
+### Arco 2: de chat a agente
 
-Meta: que el agente pueda actuar, con límites, con evidencia de que terminó y con una memoria que puede consultar. Lo componen v004 (herramientas y bucle), v005 (guardrails), v006 (sensores y gate) y v007 (memoria consultable). Detalle en la [hoja de ruta](TODO.md#arco-2-de-chat-a-agente).
+Meta: que el agente pueda actuar, con límites, con evidencia de que terminó y con una memoria que puede consultar.
+
+1. [v004](lagent-v004/README.md): le damos herramientas y un bucle que las ejecuta. **El agente actúa, pero ejecuta todo lo que el modelo pide, sin límites.**
+
+Vienen después v005 (guardrails), v006 (sensores y gate) y v007 (memoria consultable). Detalle en la [hoja de ruta](TODO.md#arco-2-de-chat-a-agente).
 
 ### Arco 3: observabilidad y aislamiento (en preparación)
 
@@ -43,8 +47,8 @@ Este README sirve como mapa y como manual de uso. Para entender el porqué de ca
 ## Cómo está organizado
 
 - Una carpeta por versión: `lagent-v000/`, `lagent-v001/`, etc.
-- Dentro de cada carpeta, un archivo por funcionalidad, para que el código se lea con facilidad y se vea dónde crece la complejidad: `main.py` (el bucle del chat), `config.py` (configuración), `llm.py` (llamada al modelo), `commands.py` (comandos), `memory.py` (historial, desde v001) y `compaction.py` (resumen de lo viejo, desde v003).
-- Desde v001, las sesiones de cada versión se guardan en su propia carpeta: `memory/` en v001 y `mem_session/` desde v002.
+- Dentro de cada carpeta, un archivo por funcionalidad, para que el código se lea con facilidad y se vea dónde crece la complejidad: `main.py` (el bucle del chat), `config.py` (configuración), `llm.py` (llamada al modelo), `commands.py` (comandos), `memory.py` (historial, desde v001), `compaction.py` (resumen de lo viejo, desde v003), y `agent.py` (bucle del agente) y `tools.py` (herramientas), desde v004.
+- Desde v001, las sesiones de cada versión se guardan en su propia carpeta `mem_session/`.
 - Desde v002, cada versión lleva su propio archivo de configuración, `lagent.toml`.
 - El `main.py` de cada versión empieza con un comentario que explica qué hace, qué limitación deja y qué contiene cada archivo.
 - Cada carpeta tiene su propio `README.md`, el capítulo de esa versión en la historia.
@@ -59,6 +63,7 @@ Este README sirve como mapa y como manual de uso. Para entender el porqué de ca
 | v001 | 1: memoria | [lagent-v001/README.md](lagent-v001/README.md) | Agrega memoria: guarda el historial de mensajes en una variable y en un archivo, para que el modelo recuerde la conversación y esta sobreviva entre sesiones. Muestra los tokens enviados en cada mensaje para ver cómo crece el costo. | Envía el historial completo cada vez, así que el costo crece sin límite. |
 | v002 | 1: memoria | [lagent-v002/README.md](lagent-v002/README.md) | Agrega la ventana de memoria: guarda en disco el historial completo, pero envía al modelo solo los últimos mensajes. Lee la configuración de `lagent.toml`. | Lo que sale de la ventana se olvida de golpe, y la ventana cuenta mensajes y no tokens. |
 | v003 | 1: memoria | [lagent-v003/README.md](lagent-v003/README.md) | Agrega la compactación: cuando la conversación supera un umbral de tokens, resume los mensajes viejos con el modelo y los reemplaza por el resumen. Agrega el comando `/memoria`. | Lo resumido no se recupera, y el agente todavía solo conversa. |
+| v004 | 2: de chat a agente | [lagent-v004/README.md](lagent-v004/README.md) | Agrega herramientas (`read_file` y `current_time`) y un bucle: el modelo pide una herramienta, el agente la ejecuta, le devuelve el resultado y repite hasta que el modelo responde con texto. | El agente ejecuta todo lo que el modelo pide: lee cualquier archivo, devuelve resultados de cualquier tamaño y el bucle no tiene tope. |
 
 > Esta tabla crece a medida que el agente evoluciona. Lo que viene está en la [hoja de ruta](TODO.md).
 
@@ -143,7 +148,7 @@ Las secciones siguientes explican lo que cada versión agrega al uso. El porqué
 
 > Capítulo completo: [lagent-v001/README.md](lagent-v001/README.md)
 
-Desde v001 el chat recuerda la conversación. Cada sesión se guarda en `memory/<nombre>.json`, dentro de la carpeta de la versión, y se carga al arrancar:
+Desde v001 el chat recuerda la conversación. Cada sesión se guarda en `mem_session/<nombre>.json`, dentro de la carpeta de la versión, y se carga al arrancar:
 
 ```bash
 cd lagent-v001
@@ -153,7 +158,7 @@ python main.py trabajo    # sesión "trabajo"
 
 Al abrir una sesión existente, el modelo retoma la conversación donde quedó.
 
-El nombre de la sesión solo puede tener letras, números, `-` y `_`. Cualquier otro nombre (por ejemplo `../x` o uno vacío) se rechaza, para que nunca se escriba fuera de `memory/`. Los archivos de sesión están en el `.gitignore`.
+El nombre de la sesión solo puede tener letras, números, `-` y `_`. Cualquier otro nombre (por ejemplo `../x` o uno vacío) se rechaza, para que nunca se escriba fuera de `mem_session/`. Los archivos de sesión están en el `.gitignore`.
 
 Antes de cada respuesta se muestra entre corchetes la cantidad de tokens enviados (`[tokens enviados: 1234]`), si el proveedor la informa. Sirve para ver cómo crece el costo a medida que el historial se alarga.
 
@@ -209,7 +214,7 @@ Para comparar con v001 en la misma conversación, copia la sesión a v002, porqu
 
 ```bash
 mkdir -p lagent-v002/mem_session
-cp lagent-v001/memory/trabajo.json lagent-v002/mem_session/trabajo.json
+cp lagent-v001/mem_session/trabajo.json lagent-v002/mem_session/trabajo.json
 ```
 
 Después ejecuta `python main.py trabajo` en la carpeta de cada versión y envía el mismo mensaje en ambas. La diferencia de tokens muestra lo que ahorra la ventana.
@@ -294,6 +299,34 @@ La ventana de v002 es ciega al tamaño. En esta conversación de 30 mensajes, si
 v002 sigue enviando siempre 7 mensajes, pero durante cuatro mensajes cuesta 13 veces más, y aun así olvida lo anterior. v003 avisa en el mensaje 20 y lo compacta en el 21. El costo de esa rapidez es que el log solo queda en el resumen: si la persona pregunta por una línea concreta en el mensaje 21, el modelo ya no la tiene.
 
 > **Limitación: el resumen reemplaza, y sigue sin haber acción.** Los mensajes resumidos ya no se pueden recuperar, ni siquiera del archivo, y si el modelo omite algo al resumir, ese dato se pierde sin aviso. En una conversación larga el resumen condensa lo más antiguo para hacer espacio, y ese detalle tampoco vuelve. Un mensaje muy largo se resume en cuanto llega el siguiente, aunque la conversación siga hablando de él. Cada compactación es al menos una llamada más al modelo, y un resumen rechazado se paga igual. El tamaño del resumen tampoco queda resuelto: el modelo ignora un tamaño pedido en tokens, y en la [medición real](#resultados-de-una-medición-real) 20 de las 33 llamadas de resumen se cortaron en el tope (el detalle está en el [capítulo de v003](lagent-v003/README.md#lo-que-todavía-falta)). Con esto la memoria queda mejor resuelta, pero el agente todavía solo conversa: no puede hacer nada. Las siguientes versiones tendrán que resolver esto.
+
+### Herramientas y bucle (v004)
+
+> Capítulo completo: [lagent-v004/README.md](lagent-v004/README.md)
+
+v004 deja que el modelo actúe. En cada llamada le enviamos la descripción de dos herramientas, y el modelo puede responder con un pedido en vez de un texto:
+
+| Herramienta | Qué hace |
+|-------------|----------|
+| `read_file` | Lee un archivo de texto y devuelve su contenido completo. Una ruta relativa se resuelve desde la carpeta donde se ejecuta el agente. |
+| `current_time` | Devuelve la fecha y hora local, con la zona horaria. |
+
+Cuando el modelo pide una herramienta, el agente la ejecuta, agrega el resultado a la conversación y vuelve a llamar al modelo. Repite hasta que el modelo responde con texto. Cada herramienta pedida se muestra antes de ejecutarse, y la línea de antes de cada respuesta dice cuántas llamadas hizo el agente y suma los tokens de todas:
+
+```text
+[herramienta: read_file({"path": "TODO.md"})]
+[llamadas al modelo: 2, mensajes enviados: 3, tokens enviados: 3210]
+```
+
+Los pedidos y los resultados se guardan en la sesión como cualquier otro mensaje, así que el modelo recuerda en el mensaje siguiente lo que leyó. El formato del archivo es el de v003, y v004 abre sus sesiones. No hay claves nuevas en `lagent.toml`.
+
+Casos especiales:
+
+- Si una herramienta falla (un archivo que no existe, argumentos mal escritos o una herramienta desconocida), el error vuelve al modelo como resultado, y el modelo puede corregirse o contarlo.
+- Si la llamada al modelo falla a mitad del bucle, o la respuesta final viene vacía, se quita el turno completo: el mensaje de la persona, los pedidos y los resultados.
+- La compactación ocurre una vez por mensaje de la persona, antes del bucle.
+
+> **Limitación: el agente ejecuta todo lo que el modelo pide.** `read_file` abre cualquier archivo que pueda leer el usuario, también fuera del proyecto, y lo devuelve completo aunque sea enorme. El bucle no tiene un tope de pasos: si el modelo pide herramientas una y otra vez, el agente lo sigue llamando, y solo lo detiene `Ctrl+C`. Con dos herramientas que solo leen el daño es acotado, pero cualquier herramienta nueva heredaría estas puertas abiertas. Las siguientes versiones tendrán que resolver esto.
 
 ### Comandos
 

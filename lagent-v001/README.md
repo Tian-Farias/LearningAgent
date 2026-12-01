@@ -23,7 +23,7 @@ Con esta versión empieza el [arco de la memoria](../README.md#arco-1-memoria). 
 | `llm.py` | Envía la conversación completa al modelo y devuelve también el uso de tokens. | Modificado |
 | `config.py` | Suma la carpeta de sesiones a lo que ya tenía. | Modificado |
 | `commands.py` | Suma el comando `/clear`. | Modificado |
-| `memory/` | Carpeta de las sesiones. Trae un `.fakeignore` vacío: el `.gitignore` excluye las sesiones pero deja pasar ese archivo, y así la carpeta queda en el repositorio. | Nuevo |
+| `mem_session/` | Carpeta de las sesiones. Su nombre evita confundirla con el módulo `memory.py`, que vive en la misma carpeta. Trae un `.fakeignore` vacío: el `.gitignore` excluye las sesiones pero deja pasar ese archivo, y así la carpeta queda en el repositorio. | Nuevo |
 
 ## Cómo fluye un mensaje
 
@@ -38,7 +38,7 @@ flowchart TD
     main -->|¿es un comando?| commands["commands.py<br/>comandos del chat y /clear"]
     commands -.->|None: se envía al modelo| main
     main <-->|carga y guarda el historial| memory["memory.py<br/>carga y guarda el historial"]
-    memory <--> sesion["Archivo de sesión<br/>historial completo en memory/"]
+    memory <--> sesion["Archivo de sesión<br/>historial completo en mem_session/"]
     main -->|prompt de sistema e historial completo| llm["llm.py<br/>envía la conversación al modelo"]
     llm -->|litellm.completion| modelo["Modelo<br/>vía litellm"]
 
@@ -157,7 +157,7 @@ Al cargar, un archivo dañado o que no contiene una lista se avisa en pantalla y
 
 ### Una sesión por archivo
 
-El primer argumento elige la sesión, y cada sesión es un archivo `memory/<nombre>.json`. Guardamos en JSON porque conserva la estructura de la lista de mensajes. Un texto libre, como markdown, habría que interpretarlo para recuperar cada mensaje. Con JSON el historial se carga directo como lista, y también se puede llevar sin esfuerzo a una base de datos u otro medio.
+El primer argumento elige la sesión, y cada sesión es un archivo `mem_session/<nombre>.json`. Guardamos en JSON porque conserva la estructura de la lista de mensajes. Un texto libre, como markdown, habría que interpretarlo para recuperar cada mensaje. Con JSON el historial se carga directo como lista, y también se puede llevar sin esfuerzo a una base de datos u otro medio.
 
 Como el nombre de la sesión termina formando una ruta, lo validamos. La decisión está en el comentario: rechazamos el nombre en lugar de limpiarlo, para que un `../x` no se transforme en silencio en otro archivo.
 
@@ -165,7 +165,7 @@ Como el nombre de la sesión termina formando una ruta, lo validamos. La decisi�
 
 ```python
     # Se rechaza en vez de "limpiarlo": así un nombre con "/" o ".." no se transforma
-    # en silencio en otro archivo, y no hay forma de salirse de la carpeta memory/.
+    # en silencio en otro archivo, y no hay forma de salirse de la carpeta mem_session/.
     session = sys.argv[1] if len(sys.argv) > 1 else "default"
     if not re.fullmatch(r"[A-Za-z0-9_-]+", session):
         sys.exit("Nombre de sesión inválido: usa solo letras, números, '-' y '_'.")
@@ -216,7 +216,7 @@ Para comprobar que la conversación sobrevive, salimos con `/exit` y volvemos a 
 Sesión 'pruebas' (4 mensajes en memoria). Usa /help para ver los comandos.
 ```
 
-El archivo está en `memory/pruebas.json`. Con `/clear` queda como una lista vacía. Y un nombre inválido se rechaza al arrancar:
+El archivo está en `mem_session/pruebas.json`. Con `/clear` queda como una lista vacía. Y un nombre inválido se rechaza al arrancar:
 
 ```bash
 python main.py ../x

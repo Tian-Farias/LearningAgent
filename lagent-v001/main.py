@@ -15,10 +15,10 @@
 # El porqué de cada decisión está en el README.md de esta carpeta.
 #
 # Uso: python main.py [nombre_de_sesion], indicando la ruta si se ejecuta desde otra carpeta.
-# Cada sesión se guarda en memory/<nombre_de_sesion>.json (por defecto "default"),
+# Cada sesión se guarda en mem_session/<nombre_de_sesion>.json (por defecto "default"),
 # dentro de la carpeta de esta versión.
 # El nombre solo puede tener letras, números, "-" y "_", para que nunca se pueda
-# escribir fuera de la carpeta memory/.
+# escribir fuera de la carpeta mem_session/.
 # Antes de cada respuesta se muestra entre corchetes la cantidad de tokens enviados,
 # para ver cómo crece el costo a medida que el historial se alarga.
 
@@ -36,7 +36,7 @@ from memory import load_memory, save_memory
 def main():
     # El nombre de la sesión se toma del primer argumento y define el archivo de memoria.
     # Se rechaza en vez de "limpiarlo": así un nombre con "/" o ".." no se transforma
-    # en silencio en otro archivo, y no hay forma de salirse de la carpeta memory/.
+    # en silencio en otro archivo, y no hay forma de salirse de la carpeta mem_session/.
     session = sys.argv[1] if len(sys.argv) > 1 else "default"
     if not re.fullmatch(r"[A-Za-z0-9_-]+", session):
         sys.exit("Nombre de sesión inválido: usa solo letras, números, '-' y '_'.")

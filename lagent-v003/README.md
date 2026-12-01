@@ -1,6 +1,6 @@
 # lagent-v003: compactación de memoria
 
-> **Arco 1: memoria**, capítulo 3 de 3 · [Índice de la historia](../README.md#cómo-leer-esta-historia) · Anterior: [v002, ventana de memoria](../lagent-v002/README.md) · Siguiente: v004, herramientas y bucle (en preparación, ver la [hoja de ruta](../TODO.md#v004-tools-y-loop))
+> **Arco 1: memoria**, capítulo 3 de 3 · [Índice de la historia](../README.md#cómo-leer-esta-historia) · Anterior: [v002, ventana de memoria](../lagent-v002/README.md) · Siguiente: [v004, herramientas y bucle](../lagent-v004/README.md)
 
 ## En una frase
 
@@ -369,8 +369,8 @@ Un modelo no sabe contar tokens mientras escribe, así que una instrucción en t
 
 Ninguno de los dos está probado todavía. Dejamos este capítulo simple, con el problema a la vista. La pérdida de lo resumido y el tamaño del resumen se retoman en v007, que guardará lo compactado en un archivo que el agente puede consultar (ver la [hoja de ruta](../TODO.md#v007-memoria-consultable)).
 
-Con esto cerramos el [arco de la memoria](../README.md#arco-1-memoria), pero el agente todavía solo conversa: no puede hacer nada. v004 abre el [arco 2, de chat a agente](../TODO.md#arco-2-de-chat-a-agente), con herramientas y un bucle de decisión.
+Con esto cerramos el [arco de la memoria](../README.md#arco-1-memoria), pero el agente todavía solo conversa: no puede hacer nada. [v004](../lagent-v004/README.md) abre el [arco 2, de chat a agente](../README.md#arco-2-de-chat-a-agente), con herramientas y un bucle de decisión.
 
 ---
 
-> **Arco 1: memoria**, capítulo 3 de 3 · [Índice de la historia](../README.md#cómo-leer-esta-historia) · Anterior: [v002, ventana de memoria](../lagent-v002/README.md) · Siguiente: v004, herramientas y bucle (en preparación, ver la [hoja de ruta](../TODO.md#v004-tools-y-loop))
+> **Arco 1: memoria**, capítulo 3 de 3 · [Índice de la historia](../README.md#cómo-leer-esta-historia) · Anterior: [v002, ventana de memoria](../lagent-v002/README.md) · Siguiente: [v004, herramientas y bucle](../lagent-v004/README.md)

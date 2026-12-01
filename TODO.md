@@ -39,14 +39,16 @@ Resuelve: la ventana pierde contexto importante.
 
 ## Arco 2: de chat a agente
 
+Meta: que el agente pueda actuar, con límites, con evidencia de que terminó y con una memoria que puede consultar. El arco empieza en [v004](lagent-v004/README.md), que le da herramientas y un bucle.
+
 ### v004: tools y loop
 
 Resuelve: el sistema solo conversa, no puede hacer nada.
 
-- [ ] Definir tools con schema (partir con dos inofensivas, por ejemplo leer un archivo y consultar la hora)
-- [ ] Loop: si el modelo pide una tool, se ejecuta, se devuelve el resultado y se vuelve a llamar al modelo hasta que responda con texto
-- [ ] Guardar en memoria los mensajes de tool call y de tool result, respetando el pareo entre ambos
-- [ ] `send_message` devuelve la respuesta completa del modelo, ya no solo el texto (las respuestas con tool calls pueden traer contenido vacío)
+- [x] Definir tools con schema (partir con dos inofensivas, por ejemplo leer un archivo y consultar la hora)
+- [x] Loop: si el modelo pide una tool, se ejecuta, se devuelve el resultado y se vuelve a llamar al modelo hasta que responda con texto
+- [x] Guardar en memoria los mensajes de tool call y de tool result, respetando el pareo entre ambos
+- [x] `send_message` devuelve la respuesta completa del modelo, ya no solo el texto (las respuestas con tool calls pueden traer contenido vacío)
 
 ### v005: guardrails
 

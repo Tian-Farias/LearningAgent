@@ -22,7 +22,7 @@ La pregunta de esta versión es cómo evitar que lo enviado crezca sin límite, 
 | `config.py` | Lee y valida `lagent.toml`. | Modificado |
 | `llm.py` | Envía la conversación al modelo. Ahora recibe el modelo como argumento. | Modificado |
 | `commands.py` | Comandos del chat. | Sin cambios |
-| `mem_session/` | Carpeta de las sesiones, en lugar de la `memory/` de v001. Trae el mismo `.fakeignore` vacío para quedar en el repositorio. | Nuevo |
+| `mem_session/` | Carpeta de las sesiones, la misma de v001. Ahora su nombre sale de `memory.dir`. | Sin cambios |
 
 ## Cómo fluye un mensaje
 
@@ -148,7 +148,7 @@ window = 8                 # v002: mensajes que se envían al modelo
 
 ### Cambios menores que acompañan
 
-Como la configuración ahora se carga con una función, `llm.py` deja de importar el modelo desde `config.py` y lo recibe como argumento de `send_message`. Las sesiones pasan a guardarse en la carpeta que indica `memory.dir`. Con el valor actual es `mem_session/`, relativa a la carpeta de la versión, aunque también acepta una ruta absoluta. El nombre cambia respecto de la `memory/` de v001 para evitar conflictos con el módulo `memory.py`, que vive en la misma carpeta. El formato del archivo de sesión es el mismo de v001.
+Como la configuración ahora se carga con una función, `llm.py` deja de importar el modelo desde `config.py` y lo recibe como argumento de `send_message`. Las sesiones pasan a guardarse en la carpeta que indica `memory.dir`. Con el valor actual es `mem_session/`, la misma carpeta de v001, relativa a la carpeta de la versión, aunque también acepta una ruta absoluta. El formato del archivo de sesión es el mismo de v001.
 
 ## Cómo probarlo
 
@@ -178,7 +178,7 @@ Para ver la diferencia con v001 en la misma conversación, copiamos una sesión,
 
 ```bash
 mkdir -p lagent-v002/mem_session
-cp lagent-v001/memory/pruebas.json lagent-v002/mem_session/pruebas.json
+cp lagent-v001/mem_session/pruebas.json lagent-v002/mem_session/pruebas.json
 ```
 
 Después ejecutamos `python main.py pruebas` en la carpeta de cada versión y enviamos el mismo mensaje. La diferencia de tokens muestra lo que ahorra la ventana. Para medirlo en una conversación larga y con preguntas de control, están los [benchmarks](../bench/README.md).
