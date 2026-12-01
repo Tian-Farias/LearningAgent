@@ -105,8 +105,7 @@ def run_tool(name, arguments):
         args = json.loads(arguments or "{}")
         if not isinstance(args, dict):
             raise ValueError("los argumentos deben ser un objeto JSON")
-        # Un archivo vacío daría un resultado vacío, y algunas APIs rechazan un mensaje vacío.
-        return str(function(**args)) or "(sin contenido)"
+        return str(function(**args))
     except Exception as e:
         return f"Error: {type(e).__name__}: {e}"
 ```
